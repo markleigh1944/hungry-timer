@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Are you hungry?</title>
 <meta name="claude:search" content="A pause timer for food cravings. Pick 1, 2 or 5 minutes, then press the big button when you feel hungry and a countdown ring runs around an empty plate while the page guides slow breathing and asks gentle questions about thirst, boredom and stress. When time is up you choose to eat mindfully or let it pass, and a small tally counts your pauses. Like a craving timer, urge-surfing tool or mindful eating helper.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff8a3d">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hungry?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -169,6 +176,9 @@ function boot(d){
 window.claude?.hot?.snapshot(()=>({phase:st.phase,endAt:st.endAt,mins:st.mins}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
 </html>
