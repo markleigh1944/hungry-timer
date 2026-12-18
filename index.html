@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Are you hungry?</title>
-<meta name="claude:search" content="A pause timer for food cravings. Pick 1, 2 or 5 minutes, then press the big button when you feel hungry and a countdown ring runs around an empty plate while the page guides slow breathing and asks gentle questions about thirst, boredom and stress. When time is up you choose to eat mindfully or let it pass, and a small tally counts your pauses. Like a craving timer, urge-surfing tool or mindful eating helper.">
+<meta name="claude:search" content="A big square pause timer for food cravings. Pick 1, 2 or 5 minutes, then press the big button when you feel hungry and a countdown ring runs around an empty plate while the page guides slow breathing and asks gentle questions about thirst, boredom and stress. When time is up you choose to eat mindfully or let it pass, and a small tally counts your pauses. Like a craving timer, urge-surfing tool or mindful eating helper.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff8a3d">
 <link rel="icon" href="icons/icon-192.png">
@@ -15,32 +15,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ff8a3d,#2a1308);--ink:light-dark(#2a1608,#ffe9d6);--soft:light-dark(#5a2e10,#e9b994);--plate:light-dark(#fff8f1,#3d1e0e);--rim:light-dark(#ffe1c7,#552a12);--accent:light-dark(#1f2a6b,#ffb27a);--btn:light-dark(#2a1608,#ff8a3d);--btnInk:light-dark(#fff3e6,#2a1308);--track:light-dark(#ffb27a,#4a2410)}
+:root{color-scheme:light dark;--bg:light-dark(#ff8a3d,#c2581c);--ink:light-dark(#2a1608,#ffe9d6);--soft:light-dark(#5a2e10,#e9b994);--plate:light-dark(#fff8f1,#3d1e0e);--rim:light-dark(#ffe1c7,#552a12);--accent:light-dark(#1f2a6b,#ffb27a);--btn:light-dark(#2a1608,#ff8a3d);--btnInk:light-dark(#fff3e6,#2a1308);--track:light-dark(#ffb27a,#4a2410);--card:light-dark(#2a1608,#1a0b04)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px max(16px,5vw);text-align:center;max-width:720px;margin:0 auto;width:100%}
-h1{font:700 clamp(38px,8vw,56px)/1.05 Fredoka,system-ui,sans-serif;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;display:grid;place-items:center;padding:16px}
+main{--ink:#fff3e6;--soft:#ffc79a;--btn:#ff8a3d;--btnInk:#2a1608;--track:#5a2a10;--accent:#ffd23f;container-type:inline-size;width:min(100%,calc(100svh - 32px),640px);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8cqi;padding:4.4cqi;text-align:center;background:var(--card);color:var(--ink);border-radius:9cqi;box-shadow:0 3cqi 0 rgba(0,0,0,.22)}
+h1{font:700 9.4cqi/1.05 Fredoka,system-ui,sans-serif;margin:0}
 p{margin:0}
-.lead{color:var(--soft);max-width:34ch}
-.stage{position:relative;width:min(78vw,340px);aspect-ratio:1}
+.lead{color:var(--soft);font-size:max(13px,4.6cqi);max-width:30ch}
+.stage{position:relative;width:44cqi;aspect-ratio:1;flex:none}
 .stage svg{width:100%;height:100%;display:block}
-.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-#time{font:600 clamp(44px,12vw,64px)/1 Fredoka,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#breath{font:600 18px/1.2 Fredoka,system-ui,sans-serif;color:var(--soft);margin-top:6px;min-height:22px}
-button{font:600 18px/1 Fredoka,system-ui,sans-serif;border:0;border-radius:999px;padding:16px 28px;min-height:52px;cursor:pointer;background:var(--btn);color:var(--btnInk)}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#2a1608}
+#time{font:600 11cqi/1 Fredoka,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#breath{font:600 max(11px,3.4cqi)/1.2 Fredoka,system-ui,sans-serif;color:#5a2e10;margin-top:.6cqi;min-height:4cqi}
+button{font:600 max(15px,5cqi)/1 Fredoka,system-ui,sans-serif;border:0;border-radius:999px;padding:3.4cqi 6cqi;min-height:44px;cursor:pointer;background:var(--btn);color:var(--btnInk)}
 button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-#go{font-size:24px;padding:22px 44px;min-height:68px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
-#go:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.18)}
-.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.tip{background:var(--plate);color:var(--ink);border-radius:20px;padding:16px 20px;max-width:440px;min-height:84px;display:flex;align-items:center;justify-content:center;font-weight:600}
-.pick{display:flex;gap:8px;justify-content:center}
-.pick button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor;padding:12px 20px;min-height:48px;min-width:72px}
+#go{font-size:max(18px,6.6cqi);padding:3.4cqi 9cqi;box-shadow:0 1.4cqi 0 #b8541a}
+#go:active{transform:translateY(1cqi);box-shadow:0 .4cqi 0 #b8541a}
+.row{display:flex;flex-wrap:wrap;gap:2.4cqi;justify-content:center;margin-top:.8cqi}
+#idle,#running,#done{display:flex;flex-direction:column;align-items:center;gap:2cqi;width:100%}
+.tip{background:#fff8f1;color:#2a1608;border-radius:5cqi;padding:3cqi 4.4cqi;width:100%;font-size:max(13px,4.4cqi);line-height:1.35;font-weight:700}
+.pick{display:flex;gap:2cqi;justify-content:center}
+.pick button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor;padding:2cqi 4cqi;min-width:18cqi;font-size:max(14px,4.6cqi)}
 .pick button[aria-pressed=true]{background:var(--btn);color:var(--btnInk);box-shadow:none}
-.tally{font-size:15px;color:var(--soft)}
-.tally b{color:var(--ink);font:700 20px Fredoka,system-ui,sans-serif}
+.tally{font-size:max(13px,3.8cqi);color:var(--soft)}
+.tally b{color:var(--ink);font:700 max(14px,4.6cqi) Fredoka,system-ui,sans-serif}
 [hidden]{display:none!important}
 #dot{transform-origin:170px 170px;transition:transform 4s ease-in-out}
 #ring{transition:stroke-dashoffset 1s linear}
@@ -50,7 +51,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 <body>
 <main>
   <h1 id="title">Are you hungry?</h1>
-  <p class="lead" id="lead">Before you grab something, pause for a few minutes. Real hunger will still be there. A craving often won't.</p>
+  <p class="lead" id="lead">Give it a few minutes first.</p>
 
   <div class="stage" aria-hidden="true">
     <svg viewBox="0 0 340 340">
@@ -60,7 +61,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
       <circle cx="170" cy="170" r="128" fill="var(--rim)"/>
       <circle cx="170" cy="170" r="96" fill="var(--plate)"/>
       <path d="M95 120a96 96 0 0 1 60-44" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
-      <circle id="dot" cx="170" cy="170" r="40" fill="var(--track)" opacity=".55"/>
+      <circle id="dot" cx="170" cy="170" r="40" fill="#ffb27a" opacity=".45"/>
     </svg>
     <div class="center">
       <div id="time">2:00</div>
@@ -74,19 +75,19 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
       <button type="button" data-m="2" aria-pressed="true">2 min</button>
       <button type="button" data-m="5" aria-pressed="false">5 min</button>
     </div>
-    <div class="row" style="margin-top:20px"><button id="go" type="button">Yes, I'm hungry</button></div>
+    <div class="row"><button id="go" type="button">Yes, I'm hungry</button></div>
   </div>
 
   <div id="running" hidden>
     <div class="tip" id="tip" aria-live="polite"></div>
-    <div class="row" style="margin-top:14px"><button class="ghost" id="stop" type="button">Stop timer</button></div>
+    <div class="row"><button class="ghost" id="stop" type="button">Stop timer</button></div>
   </div>
 
   <div id="done" hidden>
-    <p class="tip"><span id="doneLen">Two minutes</span> done. Check in with your body: are you still hungry?</p>
-    <div class="row" style="margin-top:14px">
-      <button id="eat" type="button">Yes, I'll eat something</button>
-      <button class="ghost" id="pass" type="button">No, it passed</button>
+    <p class="tip"><span id="doneLen">Two minutes</span> done. Are you still hungry?</p>
+    <div class="row">
+      <button id="eat" type="button">I'll eat</button>
+      <button class="ghost" id="pass" type="button">It passed</button>
     </div>
   </div>
 
@@ -135,7 +136,7 @@ function render(){
   $('done').hidden=st.phase!=='done';
   $('title').textContent=st.phase==='running'?'Hold on a moment':st.phase==='done'?'Time\u2019s up':'Are you hungry?';
   $('lead').hidden=st.phase!=='idle';
-  $('tally').innerHTML=st.waited?`You've paused <b>${st.waited}</b> time${st.waited>1?'s':''} \u00b7 the craving passed <b>${st.passed}</b> time${st.passed===1?'':'s'}`:'';
+  $('tally').innerHTML=st.waited?`Paused <b>${st.waited}</b> \u00b7 passed <b>${st.passed}</b>`:'';
   if(st.phase==='idle'){$('time').textContent=fmt(TOTAL);$('ring').style.strokeDashoffset=0;$('breath').textContent='';$('dot').style.transform='scale(1)'}
   if(st.phase==='done'){$('time').textContent='0:00';$('ring').style.strokeDashoffset=C;$('breath').textContent='';$('dot').style.transform='scale(1)'}
 }
@@ -163,8 +164,8 @@ function start(){
 $('go').addEventListener('click',start);
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMins(b.dataset.m);save()}});
 $('stop').addEventListener('click',()=>{clearInterval(tick);tick=null;st.phase='idle';render()});
-$('eat').addEventListener('click',()=>{st.phase='idle';render();$('lead').textContent='Enjoy it. Sit down, eat slowly, and stop when you\u2019re satisfied.'});
-$('pass').addEventListener('click',()=>{st.passed++;save();st.phase='idle';render();$('lead').textContent='Nice work. Press the button again any time a craving shows up.'});
+$('eat').addEventListener('click',()=>{st.phase='idle';render();$('lead').textContent='Enjoy it. Eat slowly and stop when satisfied.'});
+$('pass').addEventListener('click',()=>{st.passed++;save();st.phase='idle';render();$('lead').textContent='Nice work. Come back any time.'});
 
 function boot(d){
   load();
