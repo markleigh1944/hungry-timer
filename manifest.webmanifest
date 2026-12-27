@@ -1,15 +1,30 @@
 {
-  "name": "Are you hungry?",
-  "short_name": "Hungry?",
-  "description": "Pause for 1, 2 or 5 minutes before eating, with breathing and gentle prompts.",
+  "name": "Wait after eating",
+  "short_name": "Wait 20",
+  "description": "Press when you finish a meal and wait 20 minutes before deciding on seconds.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ff8a3d",
   "theme_color": "#ff8a3d",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

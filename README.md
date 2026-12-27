@@ -1,5 +1,5 @@
-# Are you hungry?
+# Wait after eating
 
-A small web page that helps you pause before eating. Pick 1, 2 or 5 minutes, press "Yes, I'm hungry", and follow the breathing guide and tips until the timer ends.
+A small web app for after your main meal. Press "I've had my meal" and it counts down 20 minutes, the time your body takes to register fullness, with a minute of guided breathing and gentle tips. When the time is up, decide whether you want a little more or you're satisfied.
 
-Open `index.html` in any browser. No build step.
+Live at https://markleigh1944.github.io/hungry-timer/ and installable on your phone's home screen. No build step: open `index.html` in any browser.

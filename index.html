@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Are you hungry?</title>
-<meta name="claude:search" content="A big square pause timer for food cravings. Pick 1, 2 or 5 minutes, then press the big button when you feel hungry and a countdown ring runs around an empty plate while the page guides slow breathing and asks gentle questions about thirst, boredom and stress. When time is up you choose to eat mindfully or let it pass, and a small tally counts your pauses. Like a craving timer, urge-surfing tool or mindful eating helper.">
+<title>Wait after eating</title>
+<meta name="claude:search" content="A 20-minute wait timer for after a main meal. Press the button when you finish eating and a countdown ring runs around a plate, with a minute of guided breathing and gentle tips, so fullness has time to register before deciding on seconds. Big dark square card on orange. Like a mindful eating or portion control timer.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff8a3d">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hungry?">
+<meta name="apple-mobile-web-app-title" content="Wait 20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -50,8 +50,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 </head>
 <body>
 <main>
-  <h1 id="title">Are you hungry?</h1>
-  <p class="lead" id="lead">Give it a few minutes first.</p>
+  <h1 id="title">Finished your meal?</h1>
+  <p class="lead" id="lead">Wait 20 minutes before deciding on seconds.</p>
 
   <div class="stage" aria-hidden="true">
     <svg viewBox="0 0 340 340">
@@ -64,18 +64,13 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
       <circle id="dot" cx="170" cy="170" r="40" fill="#ffb27a" opacity=".45"/>
     </svg>
     <div class="center">
-      <div id="time">2:00</div>
+      <div id="time">20:00</div>
       <div id="breath"></div>
     </div>
   </div>
 
   <div id="idle">
-    <div class="pick" id="pick" role="group" aria-label="Wait time">
-      <button type="button" data-m="1" aria-pressed="false">1 min</button>
-      <button type="button" data-m="2" aria-pressed="true">2 min</button>
-      <button type="button" data-m="5" aria-pressed="false">5 min</button>
-    </div>
-    <div class="row"><button id="go" type="button">Yes, I'm hungry</button></div>
+    <div class="row"><button id="go" type="button">I've had my meal</button></div>
   </div>
 
   <div id="running" hidden>
@@ -84,10 +79,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
   </div>
 
   <div id="done" hidden>
-    <p class="tip"><span id="doneLen">Two minutes</span> done. Are you still hungry?</p>
+    <p class="tip">20 minutes done. Are you still hungry, or just satisfied?</p>
     <div class="row">
-      <button id="eat" type="button">I'll eat</button>
-      <button class="ghost" id="pass" type="button">It passed</button>
+      <button id="eat" type="button">A little more</button>
+      <button class="ghost" id="pass" type="button">I'm satisfied</button>
     </div>
   </div>
 
@@ -96,26 +91,25 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
 <script>
 {
-const C=1005.3;let TOTAL=120;
+const C=1005.3,TOTAL=20*60,KEY='meal-wait';
 const tips=[
-  "Drink a full glass of water first. Thirst often feels like hunger.",
-  "Rate your hunger from 1 to 10. Is your stomach empty, or is it your mind?",
-  "Are you bored, tired or stressed? None of those are fixed by food.",
-  "When did you last eat? If it was under 2 hours ago, it's probably a craving.",
-  "Would you eat an apple right now? If not, it isn't real hunger.",
-  "Step away from the kitchen. Stretch, or take a short walk.",
-  "Brush your teeth or chew some gum. It resets the urge.",
-  "If you do eat, decide what and how much before you start."
+  "Your stomach takes about 20 minutes to tell your brain it's full. Give it time to catch up.",
+  "Put your plate in the sink and step away from the table.",
+  "Pour a glass of water or make a cup of tea, and sip it slowly.",
+  "Pack away any leftovers now, so they aren't sitting there calling you.",
+  "Notice how your stomach feels. Rate your fullness from 1 to 10.",
+  "Do something with your hands: wash up, tidy, or message a friend.",
+  "Go for a short walk. It helps digestion, too.",
+  "Nearly there. If you do want more, choose a small serve of fruit or veg first."
 ];
 const $=id=>document.getElementById(id);
-let st={endAt:0,phase:'idle',waited:0,passed:0,mins:2};
-const words={1:'One minute',2:'Two minutes',5:'Five minutes'};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-function setMins(m){st.mins=[1,2,5].includes(+m)?+m:2;TOTAL=st.mins*60;document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===st.mins)));$('doneLen').textContent=words[st.mins];if(st.phase==='idle')$('time').textContent=fmt(TOTAL)}
+let st={endAt:0,phase:'idle',waited:0,passed:0};
 let tick=null,ac=null;
 
-const save=()=>{try{localStorage.setItem('hungry-tally',JSON.stringify({waited:st.waited,passed:st.passed,mins:st.mins}))}catch(e){}};
-const load=()=>{try{const t=JSON.parse(localStorage.getItem('hungry-tally')||'{}');st.waited=t.waited|0;st.passed=t.passed|0;setMins(t.mins||2)}catch(e){}};
+// Saved in this browser: the tally, plus a running timer so it survives the app being closed.
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const load=()=>{try{const t=JSON.parse(localStorage.getItem(KEY)||'{}');st.waited=t.waited|0;st.passed=t.passed|0;if(t.phase==='running'&&t.endAt){st.phase='running';st.endAt=t.endAt}else if(t.phase==='done')st.phase='done'}catch(e){}};
 
 function chime(){
   try{
@@ -134,11 +128,12 @@ function render(){
   $('idle').hidden=st.phase!=='idle';
   $('running').hidden=st.phase!=='running';
   $('done').hidden=st.phase!=='done';
-  $('title').textContent=st.phase==='running'?'Hold on a moment':st.phase==='done'?'Time\u2019s up':'Are you hungry?';
+  $('title').textContent=st.phase==='running'?'Let it settle':st.phase==='done'?'Time\u2019s up':'Finished your meal?';
   $('lead').hidden=st.phase!=='idle';
-  $('tally').innerHTML=st.waited?`Paused <b>${st.waited}</b> \u00b7 passed <b>${st.passed}</b>`:'';
-  if(st.phase==='idle'){$('time').textContent=fmt(TOTAL);$('ring').style.strokeDashoffset=0;$('breath').textContent='';$('dot').style.transform='scale(1)'}
-  if(st.phase==='done'){$('time').textContent='0:00';$('ring').style.strokeDashoffset=C;$('breath').textContent='';$('dot').style.transform='scale(1)'}
+  $('tally').innerHTML=st.waited?`Waited <b>${st.waited}</b> \u00b7 satisfied <b>${st.passed}</b>`:'';
+  if(st.phase!=='running'){$('breath').textContent='';$('dot').style.transform='scale(1)'}
+  if(st.phase==='idle'){$('time').textContent=fmt(TOTAL);$('ring').style.strokeDashoffset=0}
+  if(st.phase==='done'){$('time').textContent='0:00';$('ring').style.strokeDashoffset=C}
 }
 
 function step(){
@@ -146,36 +141,38 @@ function step(){
   $('time').textContent=fmt(left);
   $('ring').style.strokeDashoffset=C*(1-left/TOTAL);
   const el=TOTAL-left;
-  // breathing: 4s in, 4s out
-  const inhale=Math.floor(el/4)%2===0;
-  $('breath').textContent=inhale?'Breathe in':'Breathe out';
-  $('dot').style.transform=inhale?'scale(1.9)':'scale(1)';
+  // Slow breathing for the first minute, then just the countdown.
+  if(el<60){const inhale=Math.floor(el/4)%2===0;$('breath').textContent=inhale?'Breathe in':'Breathe out';$('dot').style.transform=inhale?'scale(1.9)':'scale(1)'}
+  else{$('breath').textContent='';$('dot').style.transform='scale(1)'}
   const tip=tips[Math.min(tips.length-1,Math.floor(el/(TOTAL/tips.length)))];
   if($('tip').textContent!==tip)$('tip').textContent=tip;
-  if(left<=0){clearInterval(tick);tick=null;st.phase='done';st.waited++;save();render();chime()}
+  if(left<=0)finish(true);
 }
+
+function finish(sound){
+  clearInterval(tick);tick=null;st.phase='done';st.waited++;save();render();if(sound)chime();
+}
+
+function run(){render();step();clearInterval(tick);if(st.phase==='running')tick=setInterval(step,250)}
 
 function start(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  st.endAt=Date.now()+TOTAL*1000;st.phase='running';render();step();
-  clearInterval(tick);tick=setInterval(step,250);
+  st.endAt=Date.now()+TOTAL*1000;st.phase='running';save();run();
 }
 
 $('go').addEventListener('click',start);
-$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMins(b.dataset.m);save()}});
-$('stop').addEventListener('click',()=>{clearInterval(tick);tick=null;st.phase='idle';render()});
-$('eat').addEventListener('click',()=>{st.phase='idle';render();$('lead').textContent='Enjoy it. Eat slowly and stop when satisfied.'});
-$('pass').addEventListener('click',()=>{st.passed++;save();st.phase='idle';render();$('lead').textContent='Nice work. Come back any time.'});
+$('stop').addEventListener('click',()=>{clearInterval(tick);tick=null;st.phase='idle';save();render()});
+$('eat').addEventListener('click',()=>{st.phase='idle';save();render();$('lead').textContent='Keep it small, and eat it slowly.'});
+$('pass').addEventListener('click',()=>{st.passed++;st.phase='idle';save();render();$('lead').textContent='Nice work. See you after your next meal.'});
+// Phones pause timers in the background: catch up as soon as the app is visible again.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.phase==='running')step()});
 
-function boot(d){
+function boot(){
   load();
-  if(d&&d.mins)setMins(d.mins);
-  if(d&&d.phase==='running'&&d.endAt>Date.now()){st.endAt=d.endAt;st.phase='running';render();step();tick=setInterval(step,250)}
-  else if(d&&d.phase==='done'){st.phase='done';render()}
+  if(st.phase==='running'){if(st.endAt>Date.now())run();else{finish(false)}}
   else render();
 }
-window.claude?.hot?.snapshot(()=>({phase:st.phase,endAt:st.endAt,mins:st.mins}));
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+boot();
 }
 </script>
 <script>
