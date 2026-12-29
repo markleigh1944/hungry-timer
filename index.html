@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wait after eating</title>
-<meta name="claude:search" content="A 20-minute wait timer for after a main meal. Press the button when you finish eating and a countdown ring runs around a plate, with a minute of guided breathing and gentle tips, so fullness has time to register before deciding on seconds. At the end it rings a loud alarm, and on Android it can also set the phone clock timer. Big dark square card on orange. Like a mindful eating or portion control timer.">
+<meta name="claude:search" content="A 20-minute wait timer for after a main meal. Press the button when you finish eating and a countdown ring runs around a plate, with a minute of guided breathing and gentle tips, so fullness has time to register before deciding on seconds. At zero it rings a loud alarm until silenced, and the screen stays on while waiting. Big dark square card on orange. Like a mindful eating or portion control timer.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff8a3d">
 <link rel="icon" href="icons/icon-192.png">
@@ -42,12 +42,6 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .pick button[aria-pressed=true]{background:var(--btn);color:var(--btnInk);box-shadow:none}
 .tally{font-size:max(13px,3.8cqi);color:var(--soft)}
 .tally b{color:var(--ink);font:700 max(14px,4.6cqi) Fredoka,system-ui,sans-serif}
-.opts{display:flex;flex-direction:column;gap:1.4cqi;align-items:flex-start;margin-top:1cqi}
-.opt{display:flex;align-items:center;gap:2.4cqi;font-size:max(13px,3.8cqi);color:var(--soft);cursor:pointer;min-height:44px;text-align:start}
-.opt input{appearance:none;flex:none;width:44px;height:26px;border-radius:999px;background:var(--track);position:relative;margin:0;cursor:pointer;transition:background .2s}
-.opt input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff3e6;transition:transform .2s}
-.opt input:checked{background:var(--btn)}.opt input:checked::after{transform:translateX(18px)}
-.opt input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .note{font-size:max(13px,3.6cqi);color:var(--soft)}
 #silence{background:#ffd23f;color:#2a1608;font-size:max(17px,6cqi);animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.06)}}
@@ -81,15 +75,11 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
   <div id="idle">
     <div class="row"><button id="go" type="button">I've had my meal</button></div>
-    <div class="opts">
-      <label class="opt" id="phoneOpt" hidden><input type="checkbox" id="phone" checked> Also set my phone's clock alarm</label>
-      <label class="opt" id="awakeOpt" hidden><input type="checkbox" id="awake"> Keep screen on while I wait</label>
-    </div>
   </div>
 
   <div id="running" hidden>
     <div class="tip" id="tip" aria-live="polite"></div>
-    <p class="note" id="phoneNote" hidden>Your phone's clock alarm is set too. Stopping here won't cancel it.</p>
+    <p class="note">Keep this app open. Your screen stays on and the alarm sounds at 0:00.</p>
     <div class="row"><button class="ghost" id="stop" type="button">Stop timer</button></div>
   </div>
 
@@ -120,14 +110,13 @@ const tips=[
 ];
 const $=id=>document.getElementById(id);
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-let st={endAt:0,phase:'idle',waited:0,passed:0,phone:true,awake:false,phoneSet:false};
+let st={endAt:0,phase:'idle',waited:0,passed:0};
 let tick=null,ac=null,ring=null,ringStop=0,lock=null;
-const isAndroid=/Android/i.test(navigator.userAgent);
 const canLock='wakeLock' in navigator;
 
 // Saved in this browser: the tally, plus a running timer so it survives the app being closed.
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const load=()=>{try{const t=JSON.parse(localStorage.getItem(KEY)||'{}');st.waited=t.waited|0;st.passed=t.passed|0;if(typeof t.phone==='boolean')st.phone=t.phone;st.awake=!!t.awake;st.phoneSet=!!t.phoneSet;if(t.phase==='running'&&t.endAt){st.phase='running';st.endAt=t.endAt}else if(t.phase==='done')st.phase='done'}catch(e){}};
+const load=()=>{try{const t=JSON.parse(localStorage.getItem(KEY)||'{}');st.waited=t.waited|0;st.passed=t.passed|0;if(t.phase==='running'&&t.endAt){st.phase='running';st.endAt=t.endAt}else if(t.phase==='done')st.phase='done'}catch(e){}};
 
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
 function beep(){
@@ -150,14 +139,8 @@ function alarm(){
 }
 function silence(){clearInterval(ring);ring=null;$('silenceRow').hidden=true;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
 
-// Android's own Clock app: a real alarm that rings even when the phone is locked.
-function setPhoneTimer(){
-  const msg=encodeURIComponent('Meal wait is over. Still hungry?');
-  location.href='intent:#Intent;action=android.intent.action.SET_TIMER;i.android.intent.extra.alarm.LENGTH='+TOTAL+';S.android.intent.extra.alarm.MESSAGE='+msg+';B.android.intent.extra.alarm.SKIP_UI=true;end';
-}
-
 async function keepAwake(){
-  if(!canLock||!st.awake||st.phase!=='running'||lock)return;
+  if(!canLock||st.phase!=='running'||lock)return;
   try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}catch(e){}
 }
 function letSleep(){try{lock&&lock.release()}catch(e){}lock=null}
@@ -168,7 +151,6 @@ function render(){
   $('done').hidden=st.phase!=='done';
   $('title').textContent=st.phase==='running'?'Let it settle':st.phase==='done'?'Time\u2019s up':'Finished your meal?';
   $('lead').hidden=st.phase!=='idle';
-  $('phoneNote').hidden=!(st.phase==='running'&&st.phoneSet);
   $('tally').innerHTML=st.waited?`Waited <b>${st.waited}</b> \u00b7 satisfied <b>${st.passed}</b>`:'';
   if(st.phase!=='running'){$('breath').textContent='';$('dot').style.transform='scale(1)'}
   if(st.phase==='idle'){$('time').textContent=fmt(TOTAL);$('ring').style.strokeDashoffset=0}
@@ -189,22 +171,19 @@ function step(){
 }
 
 function finish(sound){
-  clearInterval(tick);tick=null;letSleep();st.phase='done';st.waited++;st.phoneSet=false;save();render();if(sound)alarm();
+  clearInterval(tick);tick=null;letSleep();st.phase='done';st.waited++;save();render();if(sound)alarm();
 }
 
 function run(){render();step();clearInterval(tick);if(st.phase==='running')tick=setInterval(step,250)}
 
 function start(){
   audio();
-  st.endAt=Date.now()+TOTAL*1000;st.phase='running';st.phoneSet=isAndroid&&st.phone;save();run();keepAwake();
-  if(st.phoneSet)setPhoneTimer();
+  st.endAt=Date.now()+TOTAL*1000;st.phase='running';save();run();keepAwake();
 }
 
 $('go').addEventListener('click',start);
-$('stop').addEventListener('click',()=>{clearInterval(tick);tick=null;letSleep();st.phase='idle';st.phoneSet=false;save();render()});
+$('stop').addEventListener('click',()=>{clearInterval(tick);tick=null;letSleep();st.phase='idle';save();render()});
 $('silence').addEventListener('click',silence);
-$('phone').addEventListener('change',e=>{st.phone=e.target.checked;save()});
-$('awake').addEventListener('change',e=>{st.awake=e.target.checked;save();if(!st.awake)letSleep()});
 $('eat').addEventListener('click',()=>{silence();st.phase='idle';save();render();$('lead').textContent='Keep it small, and eat it slowly.'});
 $('pass').addEventListener('click',()=>{silence();st.passed++;st.phase='idle';save();render();$('lead').textContent='Nice work. See you after your next meal.'});
 // Phones pause timers in the background: catch up as soon as the app is visible again.
@@ -212,8 +191,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.phase=
 
 function boot(){
   load();
-  $('phoneOpt').hidden=!isAndroid;$('awakeOpt').hidden=!canLock;
-  $('phone').checked=st.phone;$('awake').checked=st.awake;
   if(st.phase==='running'){if(st.endAt>Date.now()){run();keepAwake()}else{finish(false)}}
   else render();
 }
