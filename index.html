@@ -20,7 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;display:grid;place-items:center;padding:16px}
-main{--ink:#fff3e6;--soft:#ffc79a;--btn:#ff8a3d;--btnInk:#2a1608;--track:#5a2a10;--accent:#ffd23f;container-type:inline-size;width:min(100%,calc(100svh - 32px),640px);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8cqi;padding:4.4cqi;text-align:center;background:var(--card);color:var(--ink);border-radius:9cqi;box-shadow:0 3cqi 0 rgba(0,0,0,.22)}
+main{--plate:#fff8f1;--rim:#ffe1c7;--ink:#fff3e6;--soft:#ffc79a;--btn:#ff8a3d;--btnInk:#2a1608;--track:#5a2a10;--accent:#ffd23f;container-type:inline-size;width:min(100%,calc(100svh - 32px),640px);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8cqi;padding:4.4cqi;text-align:center;background:var(--card);color:var(--ink);border-radius:9cqi;box-shadow:0 3cqi 0 rgba(0,0,0,.22)}
 h1{font:700 9.4cqi/1.05 Fredoka,system-ui,sans-serif;margin:0}
 p{margin:0}
 .lead{color:var(--soft);font-size:max(13px,4.6cqi);max-width:30ch}
@@ -46,6 +46,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #silence{background:#ffd23f;color:#2a1608;font-size:max(17px,6cqi);animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){#silence{animation:none}}
+.ver{font-size:13px;color:var(--soft);opacity:.7;margin:0}
 [hidden]{display:none!important}
 #dot{transform-origin:170px 170px;transition:transform 4s ease-in-out}
 #ring{transition:stroke-dashoffset 1s linear}
@@ -79,7 +80,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
   <div id="running" hidden>
     <div class="tip" id="tip" aria-live="polite"></div>
-    <p class="note">Keep this app open. Your screen stays on and the alarm sounds at 0:00.</p>
+    <p class="note" id="runNote">Keep this app open. Your screen stays on and the alarm sounds at 0:00.</p>
     <div class="row"><button class="ghost" id="stop" type="button">Stop timer</button></div>
   </div>
 
@@ -93,6 +94,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
   </div>
 
   <p class="tally" id="tally"></p>
+  <p class="ver">Version 6</p>
 </main>
 
 <script>
@@ -189,16 +191,34 @@ $('pass').addEventListener('click',()=>{silence();st.passed++;st.phase='idle';sa
 // Phones pause timers in the background: catch up as soon as the app is visible again.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.phase==='running'){audio();step();keepAwake()}});
 
+// After the app was closed and reopened, phones only allow sound after a tap.
+function needTap(){
+  const n=$('runNote'),was=n.textContent;
+  n.textContent='Tap anywhere once so the alarm can make a sound.';n.style.color='#ffd23f';
+  addEventListener('pointerdown',()=>{audio();n.textContent=was;n.style.color=''},{once:true});
+}
+
 function boot(){
   load();
-  if(st.phase==='running'){if(st.endAt>Date.now()){run();keepAwake()}else{finish(false)}}
+  if(st.phase==='running'){if(st.endAt>Date.now()){run();keepAwake();needTap()}else{finish(false)}}
   else render();
 }
 boot();
 }
 </script>
 <script>
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+// Fetch updates automatically, and reload into a new version when one arrives (never mid-timer).
+if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    r.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    let running=false;try{running=JSON.parse(localStorage.getItem('meal-wait')||'{}').phase==='running'}catch(e){}
+    if(had&&!done&&!running){done=true;location.reload()}
+  });
+}
 </script>
 </body>
 </html>
